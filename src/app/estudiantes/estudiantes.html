@@ -1,0 +1,134 @@
+<div class="container mt-4 mb-5">
+  <h2 class="mb-4" style="color: #082d64; font-weight: bold;">Módulo de Gestión Académica (Estudiantes)</h2>
+
+  <!-- Sección de Formulario (Crear / Editar) -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <h4 class="card-title mb-4">{{ editandoId ? 'Editar Calificaciones' : 'Nuevo Estudiante' }}</h4>
+      
+      <form [formGroup]="estudianteForm" (ngSubmit)="guardarEstudiante()">
+        <div class="mb-3">
+          <label class="form-label fw-bold">Nombre del Estudiante:</label>
+          <input type="text" class="form-control" formControlName="nombre" placeholder="Ej. Juan Pérez">
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-bold">Curso:</label>
+          <select class="form-select" formControlName="idCurso">
+            <option value="" disabled>Seleccione un curso</option>
+            <option *ngFor="let c of cursos" [value]="c.idCurso">{{ c.nombreCurso }}</option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-bold">Paralelo:</label>
+          <select class="form-select" formControlName="idParalelo">
+            <option value="" disabled>Seleccione un paralelo</option>
+            <option *ngFor="let p of paralelosFormulario" [value]="p.idParalelo">{{ p.nombreParalelo }}</option>
+          </select>
+        </div>
+
+        <div class="row mb-4">
+          <div class="col-md-4">
+            <label class="form-label fw-bold">Nota 1:</label>
+            <input type="number" class="form-control" formControlName="nota1" min="0" max="10">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-bold">Nota 2:</label>
+            <input type="number" class="form-control" formControlName="nota2" min="0" max="10">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-bold">Nota 3:</label>
+            <input type="number" class="form-control" formControlName="nota3" min="0" max="10">
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary px-4" [disabled]="estudianteForm.invalid" style="background-color: #082d64; border: none;">
+          {{ editandoId ? 'Actualizar Notas' : 'Guardar Estudiante' }}
+        </button>
+        <button type="button" class="btn btn-secondary ms-2 px-4" (click)="resetForm()" *ngIf="editandoId">
+          Cancelar
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Sección de Listado y Filtros -->
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <h4 class="card-title mb-4">Listado de Estudiantes</h4>
+      
+      <!-- Filtros -->
+      <div class="row mb-4 bg-light p-3 rounded border">
+        <div class="col-md-6">
+          <label class="form-label fw-bold">Filtrar por Curso:</label>
+          <select class="form-select" (change)="onCursoFiltroChange($any($event.target).value)">
+            <option value="">Todos los cursos</option>
+            <option *ngFor="let c of cursos" [value]="c.idCurso">{{ c.nombreCurso }}</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-bold">Filtrar por Paralelo:</label>
+          <select class="form-select" (change)="onParaleloFiltroChange($any($event.target).value)">
+            <option value="">Todos los paralelos</option>
+            <option *ngFor="let p of paralelos" [value]="p.idParalelo">{{ p.nombreParalelo }}</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Mensaje visual de carga -->
+      <div *ngIf="cargando" class="alert alert-info d-flex align-items-center justify-content-center mb-3">
+        <div class="spinner-border spinner-border-sm me-2 text-info" role="status"></div>
+        <strong>Conectando con el servidor, cargando datos...</strong>
+      </div>
+
+      <!-- Tabla CRUD -->
+      <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle">
+          <thead class="table-dark" style="background-color: #082d64;">
+            <tr>
+              <th>Nombre</th>
+              <th>Curso</th>
+              <th>Paralelo</th>
+              <th>N1</th>
+              <th>N2</th>
+              <th>N3</th>
+              <th>Prom.</th>
+              <th>Estado</th>
+              <th class="text-center">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let est of estudiantesPaginados">
+              <td>{{ est.nombre }}</td>
+              <td>{{ est.nombreCurso }}</td>
+              <td>{{ est.nombreParalelo }}</td>
+              <td>{{ est.nota1 }}</td>
+              <td>{{ est.nota2 }}</td>
+              <td>{{ est.nota3 }}</td>
+              <td><strong>{{ est.promedio }}</strong></td>
+              <td [ngStyle]="{'color': est.estado === 'Aprobado' ? 'green' : 'red', 'font-weight': 'bold'}">
+                {{ est.estado }}
+              </td>
+              <td class="text-center">
+                <button class="btn btn-sm btn-outline-primary me-2" (click)="editarEstudiante(est)">Editar</button>
+                <button class="btn btn-sm btn-outline-danger" (click)="eliminarEstudiante(est.idEstudiante)">Eliminar</button>
+              </td>
+            </tr>
+            <!-- Mensaje si no hay datos -->
+            <tr *ngIf="estudiantesFiltrados.length === 0">
+              <td colspan="9" class="text-center text-muted py-4">No se encontraron estudiantes con los filtros seleccionados.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Paginación -->
+      <div class="d-flex justify-content-between align-items-center mt-3">
+        <button class="btn btn-secondary btn-sm" (click)="cambiarPagina(-1)" [disabled]="paginaActual === 1">← Anterior</button>
+        <span class="fw-bold text-muted">Página {{ paginaActual }}</span>
+        <button class="btn btn-secondary btn-sm" (click)="cambiarPagina(1)" [disabled]="(paginaActual * itemsPorPagina) >= estudiantesFiltrados.length">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+</div>

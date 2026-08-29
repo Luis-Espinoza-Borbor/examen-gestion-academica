@@ -1,1 +1,100 @@
-/* You can add global styles to this file, and also import other style files */
+/* Importar fuente limpia similar a la de la página */
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap');
+
+:root {
+  --azul-institucional: #13377b;
+  --dorado-institucional: #dcb028;
+  --gris-fondo: #f4f6f9;
+  --texto-oscuro: #333;
+}
+
+body {
+  margin: 0;
+  font-family: 'Montserrat', sans-serif;
+  background-color: var(--gris-fondo);
+  color: var(--texto-oscuro);
+}
+
+/* --- ESTILOS DE LA CABECERA (HEADER) --- */
+.top-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 50px;
+  background-color: white;
+}
+
+.logo-container h1 {
+  color: var(--azul-institucional);
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.logo-container h1 span {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.info-container {
+  display: flex;
+  gap: 20px;
+}
+
+.info-box {
+  display: flex;
+  align-items: center;
+  border: 1px solid #eee;
+  padding: 10px 15px;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #666;
+}
+
+.info-box .icon {
+  background-color: #fdf5e6;
+  color: var(--dorado-institucional);
+  padding: 10px;
+  border-radius: 5px;
+  margin-right: 10px;
+  font-size: 16px;
+}
+
+.info-box strong {
+  color: var(--azul-institucional);
+  font-size: 11px;
+}
+
+/* --- ESTILOS DEL MENÚ (NAVBAR) --- */
+.main-nav {
+  background-color: var(--azul-institucional);
+  border-bottom: 4px solid var(--dorado-institucional);
+}
+
+.main-nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 50px;
+  display: flex;
+}
+
+.main-nav li a {
+  display: block;
+  color: white;
+  text-decoration: none;
+  padding: 15px 20px;
+  font-size: 13px;
+  font-weight: 600;
+  transition: 0.3s;
+}
+
+.main-nav li a:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: var(--dorado-institucional);
+}
+
+.main-content {
+  padding: 40px 50px;
+}
